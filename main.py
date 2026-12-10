@@ -55,15 +55,15 @@ def solve() -> None:
         s = nums[idx]
         t = nums[idx + 1]
         idx += 2
-        tgt = by_src.get(s)
-        if tgt is None:
+        targets = by_src.get(s)
+        if targets is None:
             by_src[s] = {t: [qi]}
         else:
-            lst = tgt.get(t)
-            if lst is None:
-                tgt[t] = [qi]
+            qis = targets.get(t)
+            if qis is None:
+                targets[t] = [qi]
             else:
-                lst.append(qi)
+                qis.append(qi)
 
     ans = [-1] * q
 
@@ -73,9 +73,9 @@ def solve() -> None:
     seen = [0] * n
     mark = 0
 
-    for src, tgt in by_src.items():
+    for src, targets in by_src.items():
         mark += 1
-        remaining = len(tgt)
+        remaining = len(targets)
         dist[src] = 0
         seen[src] = mark
         heap = [(0, src)]
@@ -85,9 +85,12 @@ def solve() -> None:
             d, u = pop(heap)
             if d != dist[u]:
                 continue
-            lst = tgt.get(u)
-            if lst is not None:
-                for qi in lst:
+            # Early stop: once every distinct target of this source is
+            # settled, its distance is final (heap pops in order), so
+            # the search ends here instead of exploring the whole reach.
+            qis = targets.get(u)
+            if qis is not None:
+                for qi in qis:
                     ans[qi] = d
                 remaining -= 1
                 if remaining == 0:
